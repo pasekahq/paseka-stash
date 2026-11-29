@@ -22,8 +22,8 @@ Date: 2026-11-29
    broker's API.
 3. Client: start with an `rbw`-style own client (minimal: login, sync, decrypt, write), with
    `sdk-internal` under GPL-3.0 as the fallback if crypto or protocol coverage gets too costly.
-4. Evaluate Bitwarden Agent Access as the agent↔broker wire for the `separated` profile
-   (ADR-0003): if it works against Vaultwarden and is stable enough, use it instead of an own
+4. Evaluate Bitwarden Agent Access as the agent↔broker wire for the optional `separated`
+   install, where the broker runs off the agent's host (ADR-0003, decision 8): if it works against Vaultwarden and is stable enough, use it instead of an own
    protocol.
 5. Cut-over per command: run the new broker as a canary behind one command, compare results with
    the old one for a period, switch, keep the old path for rollback until the owner removes it.
@@ -35,7 +35,7 @@ Date: 2026-11-29
   on the release path. Short-term only, during the cut-over.
 - `sdk-internal` first: official crypto, but a large dependency and licence care (GPL-3.0 branch
   only). Fallback.
-- Own protocol for `separated`: full control, more crypto to get right. Only if Agent Access does
+- Own protocol for the optional `separated` install: full control, more crypto to get right. Only if Agent Access does
   not fit.
 
 ## Consequences

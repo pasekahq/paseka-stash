@@ -20,9 +20,11 @@ Date: 2026-11-29
 - What else Stash must keep: the broker's ability to decrypt after a restart, sealed
   service tokens for the injecting proxy (ADR-0005), the release journal (ADR-0007, never values),
   a local copy of the encrypted vault for offline use, and backups.
-- Threat model (ADR-0003): in `co-located` an agent with root can read anything on the host,
-  including the broker's memory. At-rest encryption there protects against disk and backup theft
-  and accidental copies, not against the agent.
+- Threat model (ADR-0003): the agent is the adversary and may be root on its host, so it can
+  read anything there, including the broker's memory and any password that unlocks a vault
+  account on the host. Bitwarden encryption alone therefore protects against disk and backup
+  theft and accidental copies, not against the agent. ADR-0003 requires that no key able to
+  decrypt a value is on the host at rest; the owner's phone holds it (ADR-0006).
 - Survey (landscape, section 5): every store decrypts in one place and none protects plaintext
   from root on that host; client-side encryption with a slow or memory-hard KDF is the norm.
 
@@ -38,38 +40,48 @@ Date: 2026-11-29
 3. **KDF.** Both accounts use Argon2id with memory 64 MiB, 3 iterations, parallelism 4, set at
    account creation (broker) and by a KDF change (owner). PBKDF2 is accepted only while a client
    in use lacks Argon2id. The KDF never runs in the Mini App; it runs where the account is unlocked.
-4. **Unlocked keys.** The broker's decrypted keys live only in memory: locked pages (`mlock`),
-   zeroised on drop, core dumps disabled (`PR_SET_DUMPABLE` 0, `LimitCORE=0`), no swap of those
-   pages. No plaintext value or decrypted key is ever written to disk, logs, the journal or crash
-   reports.
-5. **Unlock after reboot.** The broker starts locked and unlocks in one of two modes, chosen per
-   install and shown in status:
-   - `owner-unlock` (default): after the second factor, the owner enters the broker account's
-     master password in the Mini App's unlock field (autofilled from the owner's own Bitwarden app,
-     where it is kept as a personal item). It goes to the broker over the Mini App's server-side
-     channel, is used for the KDF and dropped; it is never stored. Until then every release
-     returns "locked".
-   - `sealed-unlock`: the broker's master password is sealed with `systemd-creds` (bound to TPM2
-     when the host has one, otherwise to the host key) and passed with `LoadCredential=`. Unlocks
-     unattended; anyone with root on the host can unseal it.
-6. **Local cache.** The broker keeps the Bitwarden sync data as the server sent it (ciphertext),
+4. **Phone-key envelope.** Inside each releasable item, the value field holds an envelope, not
+   the value: the value encrypted with its own random item key (XChaCha20-Poly1305, the item's
+   id and name as associated data), and that item key wrapped twice: to the phone's X25519 key
+   (HPKE base mode, with the item's id and name sealed in the wrap so the phone shows them,
+   ADR-0006) and to the offline recovery key (age X25519, decision 10). The
+   Bitwarden layer around it stays for storage, sync and at-rest protection.
+5. **Unlock per operation.** The broker never holds a key that opens more than one item. For a
+   release it makes a one-time X25519 key, asks the phone (ADR-0006), receives the item key
+   encrypted to that one-time key, decrypts the value in locked memory (`mlock`,
+   `MADV_DONTDUMP`), uses it, and zeroises the value, the item key and the one-time key. Core
+   dumps are off (`PR_SET_DUMPABLE` 0, `LimitCORE=0`); swap is off or encrypted with a key made
+   at boot. No plaintext value or item key is ever written to disk, logs, the journal, crash
+   reports, a process's arguments or its environment. The only exception is the owner's time
+   window (ADR-0009).
+6. **Vault account unlock.** Because the broker's Vaultwarden account yields only envelopes, its
+   master password may be sealed with `systemd-creds` and passed with `LoadCredential=`; the
+   broker unlocks it unattended after a reboot. Root on the host can unseal it and gets item
+   names and ciphertext, which ADR-0003 already treats as known to the agent.
+7. **Local cache.** The broker keeps the Bitwarden sync data as the server sent it (ciphertext),
    in a file readable only by the `paseka-stash` service user. It is never re-encrypted in an own
    format and never decrypted to disk.
-7. **Sealed service tokens.** Tokens for the injecting proxy (ADR-0005) are stored in the vault
+8. **Sealed service tokens.** Tokens for the injecting proxy (ADR-0005) are stored in the vault
    like any item; when the proxy needs an offline form, they are age-encrypted (X25519, rage
-   crate) to the proxy's key, which is itself a `LoadCredential=` credential.
-8. **Journal.** The release journal holds no values (ADR-0007). It is a SQLite file owned by the
-   service user, append-only with a hash chain over entries for tamper evidence. It is not
-   encrypted beyond the host's disk encryption; its metadata (which handle, when, which consumer)
-   is sensitive and is covered by the same backup rule.
-9. **Backups.** Vaultwarden's database and attachments, the journal and Stash's config
-   leave the host only as age files encrypted to an offline owner key (a hardware token through
-   an age plugin, or a printed key kept offline), plus an encrypted Bitwarden export kept with
-   them. Vaultwarden's own server secrets (JWT signing key, admin token as an Argon2 PHC hash)
-   stay in its data directory, readable only by its service user, and are part of the backup.
-10. **Transport.** The broker reaches Vaultwarden over TLS, or a Unix socket in `co-located`.
-    In `separated` the agent reaches the broker only over the release API (ADR-0003), never the
-    vault.
+   crate) to the proxy's key, which is itself a `LoadCredential=` credential. Root on the host can
+   read that key, so for always-running services this is accident protection only (ADR-0003,
+   ADR-0005); per-use grants go through the phone (decision 5).
+9. **Journal.** The release journal holds no values (ADR-0007). It is a SQLite file owned by the
+   service user, append-only with a hash chain over entries for tamper evidence. Each entry body
+   (which item, when, which consumer) is encrypted to the phone key and to the recovery key; the
+   host keeps only the chain, the entry ids and times. So the host has a tamper-evident chain
+   without a readable list of past releases (ADR-0013); the owner reads the journal in the Mini
+   App. It is covered by the same backup rule.
+10. **Backups.** Vaultwarden's database and attachments, the journal and Stash's config
+    leave the host only as age files encrypted to an offline owner key (a hardware token through
+    an age plugin, or a printed key kept offline), plus an encrypted Bitwarden export kept with
+    them. The same offline key is the recovery key of decision 4: with it the owner re-wraps every
+    item key to a new phone key after losing the phone or Telegram's local data. Vaultwarden's
+    own server secrets (JWT signing key, admin token as an Argon2 PHC hash) stay in its data
+    directory, readable only by its service user, and are part of the backup.
+11. **Transport.** The broker reaches Vaultwarden over TLS or a Unix socket. Requests to the
+    phone and answers travel as Telegram links (ADR-0006). In an optional `separated` install
+    (ADR-0003) the agent reaches the broker only over the release API, never the vault.
 
 ## Options considered
 
@@ -82,7 +94,7 @@ Date: 2026-11-29
   clients, a migration away from working data. Not taken.
 - **age or sops files** (values sealed to recipients, kept in git or on disk). Simple, auditable,
   good for machines; no phone client, no sharing UI, no autofill, no per-item revocation. Taken
-  only for backups and sealed tokens (decisions 7 and 9).
+  only for backups and sealed tokens (decisions 8 and 10).
 - **KeePassXC / KDBX file.** Mature open format with Argon2 and a browser fill protocol; no
   server, so sync, phone access and sharing with the broker are file-sync problems. Fallback
   export format only.
@@ -93,6 +105,9 @@ Date: 2026-11-29
 - **Hosted (1Password, Proton Pass, Bitwarden cloud).** Strong designs (2SKD, E2E), but data and
   availability with a third party; 1Password is proprietary; Proton Pass cannot be self-hosted.
   Not taken; Bitwarden cloud stays possible because the protocol is the same.
+- **Broker keeps the organisation unlocked in memory** (the earlier version, with
+  `owner-unlock` after a reboot or `sealed-unlock`). Root on the host reads that memory and gets
+  every releasable value. Not taken (decisions 4 and 5).
 - **One vault identity** (broker unlocks the owner's own account). Simpler, but then the broker
   process can decrypt everything, recovery codes included. Not taken (decision 2).
 
@@ -100,11 +115,14 @@ Date: 2026-11-29
 
 - The owner moves releasable items into the organisation once; owner-only items stay where they
   are. Bitwarden apps on the phone keep showing both.
-- A full compromise of the broker in `co-located` exposes the organisation's items, not the
-  personal vault. Root on the host while the owner's own client is unlocked there still exposes
-  everything (ADR-0003, A5).
-- `owner-unlock` means secrets are unavailable after every reboot until the owner taps the Mini
-  App; `sealed-unlock` trades that for root-readable unattended unlock.
+- A full compromise of the broker or of root on the host exposes item names and ciphertext, not
+  values: every value needs the phone. Values the owner approves for use on the host are exposed
+  to an agent that is malicious during that use (ADR-0003, decision 7). The owner's personal
+  vault is never unlocked on the host.
+- The broker restarts unattended (decision 6); values stay unavailable without the phone.
+- The owner's Bitwarden apps show releasable items as envelopes; the Mini App reads them.
+- Losing both the phone key and the offline key loses the releasable items. The owner-only
+  personal vault is not affected.
 - Changing the owner's KDF logs out all Bitwarden clients once and needs clients with Argon2id
   support.
 - Restore is tested: CI or a scheduled job decrypts a backup with a test key and checks it opens.
@@ -119,6 +137,6 @@ Date: 2026-11-29
    organisation the broker's own account can read? Which item kinds are releasable?
 3. Switch the owner's account KDF to Argon2id (64 MiB, 3 iterations, parallelism 4), which logs
    out every client once?
-4. Unlock after reboot: `owner-unlock` from the Mini App (default) or `sealed-unlock` unattended?
-   Or `owner-unlock` for logins and `sealed-unlock` only for service tokens?
+4. Agree to the phone-key envelope inside items (decision 4), with values read through the Mini
+   App instead of the Bitwarden apps for releasable items?
 5. Offline backup key: a hardware token (which one) or a printed key, and where is it kept?
