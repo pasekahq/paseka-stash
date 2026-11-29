@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-11-29
 
 ## Context
+
 - The owner talks to the assistant in Telegram and wants a Mini App, ideally with biometrics, to
   see and manage secrets from the phone.
 - paseka-gate already plans a Mini App with `initData` verified on the server and, in its MVP,
@@ -15,6 +16,7 @@ Date: 2026-11-29
 - A revealed value is rendered inside Telegram's WebView.
 
 ## Decision
+
 1. The owner's front is a Telegram Mini App served by sekretnitsa (or through paseka-gate's Mini
    App host, see ADR-0002).
 2. Every request carries `initData`, verified on the server (HMAC with the bot token, or the
@@ -32,6 +34,7 @@ Date: 2026-11-29
    Mini App, sent straight to the broker), create and revoke grants, read the journal.
 
 ## Options considered
+
 - Reveal in chat after a code: the value stays in chat history and on Telegram's servers. Not
   taken.
 - Biometrics required for v1: closest to the owner's wish, but Telegram biometrics alone is a
@@ -40,10 +43,12 @@ Date: 2026-11-29
 - A separate native app: more control, much more work. Not taken.
 
 ## Consequences
+
 - Same approval UX as paseka-gate; the PIN may be shared with it (one factor to remember) if the
   owner wants.
 - Telegram sees the Mini App traffic metadata and renders values; that is accepted (ADR-0003, A9).
 
 ## Questions for the owner
+
 1. Is a PIN enough for v1, or is biometrics required before first use?
 2. One PIN shared with paseka-gate, or a separate PIN for sekretnitsa?

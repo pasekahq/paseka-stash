@@ -4,6 +4,7 @@ sekretnitsa exists so that an AI assistant can use the owner's secrets without s
 Please report anything that breaks that privately.
 
 ## Reporting a vulnerability
+
 **Do not report vulnerabilities in public issues, discussions or pull requests.**
 
 Use GitHub private vulnerability reporting:
@@ -16,10 +17,12 @@ Response times, disclosure window and credit follow the
 acknowledgement within 3 business days, up to 90 days before public disclosure.
 
 ## Supported versions
+
 Design phase, no code and no releases. Flaws in the proposed design (the ADRs) are welcome as
 reports too; only `main` is maintained.
 
 ## Especially interesting
+
 - Any path by which a secret value reaches the model, a chat, a log, a trace or the memory.
 - A release (fill, inject, process release, reveal) without the approval the ADRs require, or
   to a consumer other than the one the grant names.

@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-11-29
 
 ## Context
+
 - Fill (ADR-0004) serves the owner's logins. Services need keys too: the Telegram bot token, model
   provider keys, connector API keys. Today they sit in encrypted config files on the host.
 - A release rehearsal hit this: a bot needed its token, the broker only fills forms, so the bot
@@ -16,6 +17,7 @@ Date: 2026-11-29
   re-issued (a recovery code, a key the provider shows once) is what must be kept.
 
 ## Decision
+
 1. Two release paths for service credentials, besides fill:
    - **Injecting proxy.** The agent or connector sends an HTTP request with a placeholder or a
      sealed token (tokenizer style: the secret encrypted to the proxy's key, plus the allowed
@@ -34,6 +36,7 @@ Date: 2026-11-29
    stored root credential is derived on demand, not stored.
 
 ## Options considered
+
 - Keep service keys in encrypted config files: works, but no per-consumer grant and no journal.
   Kept as the fallback until migration (ADR-0010).
 - Environment variables at start: inherited by every child, visible to the agent's tools. Not
@@ -41,12 +44,14 @@ Date: 2026-11-29
 - Connection broker for DBs and SSH (Secretless): no current need. Later, if connectors need it.
 
 ## Consequences
+
 - In `co-located` (ADR-0003) a root agent can read a released file or the proxy's memory; the
   paths stop accidents and injection, not root. In `separated` the proxy runs off-host and only
   journaled, host-bound requests get the key.
 - Every service that consumes a key needs a unit or client change; the bot is the first.
 
 ## Questions for the owner
+
 1. Move service keys (bot, providers) into sekretnitsa, or keep them in the current encrypted
    config files for now?
 2. Proxy, process release, or both in v1?

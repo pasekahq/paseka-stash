@@ -10,7 +10,7 @@ open-source "what to take") is the starting point; this one adds what appeared s
 ## 1. Patterns
 
 | Pattern | How it works | Who does it | Fits us for |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Handle + fill** | The model sees an item's name/metadata; a trusted process writes the value into the form field (browser CDP, Android ADB) and returns ok/error | 1Password Secure Agentic Autofill, Hermes `browser_vault`, the reference installation's `secret-fill` | Owner's logins on websites and apps |
 | **Credential-injecting HTTP proxy** | The agent sends a request with a placeholder or sealed token; a proxy outside the agent's reach swaps in the real credential | Fly.io `tokenizer`, Fly Sprites Connectors, Infisical Agent Vault, AgentSecrets, AgentCordon, Docker sandboxes | API keys of services and connectors |
 | **Process-scoped release** | The value goes to one named consumer process (env/file/fd), never to the model; audit names the consumer | Hermes secret sources (at process start), keyward, NathanielInman/credential-broker, systemd `LoadCredential=` | Runtime tokens of our own services (bot token, provider keys) |
@@ -21,7 +21,7 @@ open-source "what to take") is the starting point; this one adds what appeared s
 ## 2. Products and projects
 
 | Name | What | Licence | Language | Notes for us |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **Vaultwarden** | Bitwarden-compatible server | AGPL-3.0 | Rust | The reference installation's store today. Keep as backend. |
 | **Bitwarden Agent Access SDK** (`bitwarden/agent-access`, crates `ap-client`, `ap-cli`, `ap-noise`, `ap-proxy-*`) | Open protocol + CLI/SDK: an agent requests specific logins from a credential provider over a Noise tunnel, just-in-time, with human approval *(vendor)* | Apache-2.0 (crate metadata) | Rust (edition 2024, MSRV 1.85) | Closest to what we need and licence-compatible. Early alpha; evaluate as the agent↔store wire instead of our own. Check that it works against Vaultwarden. |
 | **Bitwarden sdk-internal** | Bitwarden client core (crypto, vault sync) | GPL-3.0 *or* Bitwarden SDK License | Rust | Usable under GPL-3.0 (compatible with AGPL-3.0 via §13). Heavy; pin a version. |
@@ -52,6 +52,7 @@ open-source "what to take") is the starting point; this one adds what appeared s
   reveal-on-tap, auto-hide and clipboard clearing matter; nothing goes into chat messages.
 
 ## 4. What nobody has (our niche)
+
 - A person's password manager whose **front is a chat assistant + Telegram Mini App**, where the assistant
   uses every secret by handle and the person reveals values on the phone with a second factor.
 - One release journal across fill, inject, process release and owner reveal.
@@ -59,6 +60,7 @@ open-source "what to take") is the starting point; this one adds what appeared s
   peers) and with a memory that stores only pointers.
 
 ## 5. Recommendations (input for the ADRs)
+
 1. Do not build a store: Vaultwarden stays the backend (Bitwarden protocol), reached by a Rust client
    (`rbw`-style or Bitwarden SDK under GPL-3.0; evaluate Bitwarden Agent Access as the wire).
 2. Three release paths only: fill (owner logins), inject proxy (service API keys, tokenizer-style), process
@@ -70,15 +72,16 @@ open-source "what to take") is the starting point; this one adds what appeared s
    and the Bitwarden SDK License.
 
 ## Sources
-- https://github.com/bitwarden/agent-access · https://bitwarden.com/blog/introducing-agent-access-sdk/ ·
-  https://docs.rs/crate/ap-cli/0.6.1/source/Cargo.toml
-- https://bitwarden.com/blog/how-bitwarden-helps-secure-agentic-ai-access-to-your-credentials/
-- https://1password.com/blog/closing-the-credential-risk-gap-for-browser-use-ai-agents ·
-  https://1password.com/press/2026/mar/1password-unified-access · https://1password.com/press/2026/july/1password-for-claude
-- https://github.com/Infisical/agent-vault · https://infisical.com/blog/agent-vault-the-open-source-credential-proxy-and-vault-for-agents
-- https://github.com/superfly/tokenizer · https://fly.io/blog/tokenized-tokens/
-- https://github.com/huydnd/ucanrun · https://github.com/agentcordon/agentcordon · https://github.com/arturayupov/keyward ·
-  https://github.com/NathanielInman/credential-broker · https://github.com/KromaITSTL/agent-secret-broker · https://github.com/the-17/agentsecrets
-- https://core.telegram.org/bots/webapps (BiometricManager 7.8, SecureStorage/DeviceStorage 9.0)
+
+- <https://github.com/bitwarden/agent-access> · <https://bitwarden.com/blog/introducing-agent-access-sdk/> ·
+  <https://docs.rs/crate/ap-cli/0.6.1/source/Cargo.toml>
+- <https://bitwarden.com/blog/how-bitwarden-helps-secure-agentic-ai-access-to-your-credentials/>
+- <https://1password.com/blog/closing-the-credential-risk-gap-for-browser-use-ai-agents> ·
+  <https://1password.com/press/2026/mar/1password-unified-access> · <https://1password.com/press/2026/july/1password-for-claude>
+- <https://github.com/Infisical/agent-vault> · <https://infisical.com/blog/agent-vault-the-open-source-credential-proxy-and-vault-for-agents>
+- <https://github.com/superfly/tokenizer> · <https://fly.io/blog/tokenized-tokens/>
+- <https://github.com/huydnd/ucanrun> · <https://github.com/agentcordon/agentcordon> · <https://github.com/arturayupov/keyward> ·
+  <https://github.com/NathanielInman/credential-broker> · <https://github.com/KromaITSTL/agent-secret-broker> · <https://github.com/the-17/agentsecrets>
+- <https://core.telegram.org/bots/webapps> (BiometricManager 7.8, SecureStorage/DeviceStorage 9.0)
 - Earlier survey (2026-11-20): Hermes secret sources and browser_vault (MIT), Bitwarden sdk-internal/sdk-sm/MCP server,
   OpenBao, HashiCorp Vault (BSL), CyberArk Secretless Broker.
