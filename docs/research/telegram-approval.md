@@ -82,10 +82,43 @@ Reading the results:
   from another CID on that gateway. A strict CSP from the gateway helps: the app must ship all
   its code itself, with no inline script and no third-party script, and then cannot load code
   from elsewhere.
-- L13, L14: the checks that need a real client (SecureStorage across a restart, the biometric
-  prompt, the cancel path, WebCrypto inside Telegram's WebView, the `start` link at 64
-  characters, loading from the gateway inside Telegram) are prepared as a short test on the
-  owner's phone. Their results go here when they come.
+- L13, L14: the checks that need a real client ran on the owner's phone instead (L15 to L22).
+
+### The test app on the owner's phone (2026-11-30)
+
+Set-up: the owner's Android phone, a Telegram client that reports Bot API 9.6, the test app opened from the
+bot's menu button at `ipfs.filebase.io` (path gateway). The app runs in two phases: the first
+launch writes the values and sets up the biometric token, a launch after a full restart of
+Telegram reads them back. Several runs were made; each phase is counted by its last code.
+
+| # | Check | Result |
+| --- | --- | --- |
+| L15 | Loading from the gateway inside Telegram, the result returned as a 64-character `start` link | Works. Every result code arrived at the bot with all 64 characters. |
+| L16 | SecureStorage `setItem` and `getItem`; the value after a full restart of Telegram | Works. The value from the first launch was read back after the restart, in every later run. |
+| L17 | DeviceStorage write, read and the value after a restart | Works. |
+| L18 | BiometricManager: `init`, availability, `requestAccess`, `updateBiometricToken`, `authenticate` | Available; access granted once and then reported as already granted. The token was saved and `authenticate` returned the same token. The biometric type came back as `unknown`, although the owner used a fingerprint. |
+| L19 | The biometric token after a full restart | `authenticate` after the restart returned the same token (checked by SHA-256), in four runs. `isBiometricTokenSaved` stays true. |
+| L20 | Cancel on the biometric prompt | `authenticate` returns `false`. The first version of the test app checked cancel only on the first launch, and every later run was a second launch; a second version added the check to the second launch. |
+| L21 | WebCrypto X25519, Ed25519, AES-GCM, PBKDF2, HKDF in Telegram's WebView | All available. |
+| L22 | PBKDF2-SHA256 with 600 000 iterations | 339 to 382 ms, five runs. |
+
+Not covered by this test:
+
+- The PIN path. The test had no PIN screen: the owner always used the fingerprint. The default
+  unlock of ADR-0006 decision 3 (a local PIN and a tap) is therefore not checked on a phone.
+  Only the speed of PBKDF2 at 600 000 iterations is measured (L22). This needs its own test
+  on the phone before any code.
+- A phone without biometrics: only the headless run covers it (L13).
+- iOS and Telegram Desktop: no run.
+
+Reading the results:
+
+- L15 to L21: on Android every primitive that ADR-0006 needs works in a real client, including
+  the cancel path and the token across a restart. The PIN path as a whole is still untested
+  (see above).
+- L18: the biometric type is not reliable, so the app must not depend on it.
+- L22: a PIN stretched with PBKDF2 at 600 000 iterations costs about 0.35 s on this phone
+  (0.34 to 0.38 s), an acceptable delay for one approval.
 
 ## Client source check (2026-11-29)
 
