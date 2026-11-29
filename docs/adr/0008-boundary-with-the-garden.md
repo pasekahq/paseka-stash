@@ -37,7 +37,8 @@ Date: 2026-11-29
 - Old notes that contain values need a one-time sweep with the matcher; hits are moved into
   Stash and replaced by pointers.
 - A keyed digest set lets an attacker with the key test guesses; the key stays with the broker
-  and paseka-gate, never with the agent's tools in `separated`.
+  and paseka-gate, never with the agent's tools. On the agent's own host root can read it
+  (ADR-0003); an optional `separated` install keeps it off that host.
 
 ## Questions for the owner
 

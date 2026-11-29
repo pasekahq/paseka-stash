@@ -26,9 +26,10 @@ reports too; only `main` is maintained.
 - Any path by which a secret value reaches the model, a chat, a log, a trace or the memory.
 - A release (fill, inject, process release, reveal) without the approval the ADRs require, or
   to a consumer other than the one the grant names.
-- Bypasses of the Mini App check (`initData`, PIN attempt limit).
-- Gaps between what [ADR-0003](docs/adr/0003-threat-model-and-trust-boundary.md) claims for a
-  deployment profile and what it really stops.
+- A release without the owner's phone unwrapping the item key, or a way to get a key that
+  opens values onto the host (ADR-0006, ADR-0012).
+- Gaps between what [ADR-0003](docs/adr/0003-threat-model-and-trust-boundary.md) claims for an
+  attack and what it really stops.
 
-Out of scope: third-party services (Vaultwarden, Telegram), attacks by root on a `co-located`
-host (stated as not covered in ADR-0003), social engineering, volume DoS.
+Out of scope: third-party services (Vaultwarden, Telegram), root reading a value during a use
+the owner approved (the ceiling stated in ADR-0003, decision 7), social engineering, volume DoS.

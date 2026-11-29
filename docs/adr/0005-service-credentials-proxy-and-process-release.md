@@ -45,9 +45,12 @@ Date: 2026-11-29
 
 ## Consequences
 
-- In `co-located` (ADR-0003) a root agent can read a released file or the proxy's memory; the
-  paths stop accidents and injection, not root. In `separated` the proxy runs off-host and only
-  journaled, host-bound requests get the key.
+- A grant marked per-use gets its value only after the owner's phone unwraps the item key for
+  that release (ADR-0003, ADR-0012); the host keeps no key for it between uses.
+- A credential that a running service holds all the time (the bot token, provider keys) cannot
+  wait for a tap. Root on the host can read the released file or the proxy's memory and key, so
+  for these grants the paths stop accidents and injected tool use, not the agent (ADR-0003,
+  consequences). An optional `separated` install moves the proxy off the agent's host.
 - Every service that consumes a key needs a unit or client change; the bot is the first.
 
 ## Questions for the owner

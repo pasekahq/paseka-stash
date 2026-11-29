@@ -23,14 +23,17 @@ Date: 2026-11-29
 
 1. Stash is not a store. Values stay in a Bitwarden-compatible server (Vaultwarden today).
    Stash is the front (Mini App, journal) and the broker (release paths) over it.
-2. It is a separate repository and a separate binary, `paseka-stash`.
+2. It is a separate repository and a separate binary, `paseka-stash` (name chosen by the owner on
+   2026-11-29).
 3. Paseka installs it by default and treats it as a core part: the onboarding has a step that
    sets it up. The Paseka engine reaches it only through its release API (ADR-0004, ADR-0005).
 4. It is pluggable into other agents without Paseka: as a Hermes secret source and browser-vault
    plug-in, and through a plain local API any agent can call.
-5. The owner's consent for risky releases travels over paseka-gate (its approval channels, its
-   one-time codes). Stash does not build a second consent channel; without paseka-gate it
-   offers only the Mini App reveal and operations that need no approval (ADR-0009).
+5. A value is released only when the owner's phone unwraps its item key in Stash's confirmer
+   Mini App (ADR-0003, ADR-0006). That is a key operation, not a consent message, so it cannot
+   be delegated to paseka-gate, which runs on the agent's host. paseka-gate keeps its one-time
+   codes for outward actions (messages, money, publishing, deleting), including those that use a
+   secret (ADR-0009).
 
 ## Options considered
 
@@ -56,4 +59,5 @@ Date: 2026-11-29
 1. Keep Stash separate from paseka-gate (this ADR), or merge it into the gate as the
    earlier layout proposed?
 2. In Paseka: installed by default but removable, or mandatory?
-3. Is the name `paseka-stash` final? (Renaming a GitHub repo is cheap; GitHub keeps a redirect.)
+3. Resolved on 2026-11-29: the owner chose the name `paseka-stash` (Stash); the repository and
+   the crate carry it.

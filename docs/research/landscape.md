@@ -100,7 +100,8 @@ MIT, BSD, MPL-2.0, GPL-3.0 are compatible), run it as a separate program (any OS
 - Every product decrypts in exactly one kind of place: the person's client (Bitwarden, 1Password, Proton
   Pass, Passbolt, KeePassXC), a server after unseal (OpenBao, Connect), or a proxy (tokenizer, Agent Vault).
   None of them protects a value from root on the host where it is decrypted. This is the same limit
-  ADR-0003 states for `co-located`.
+  ADR-0003 states for `co-located`. (Superseded: ADR-0003 now keeps the keys on the owner's phone; see
+  [telegram-approval](telegram-approval.md).)
 - The products that keep values from an agent do it by moving decryption out of the agent's process
   (fill from the app, inject in a proxy) and releasing per item with approval, not by stronger ciphers.
 - Every machine-access design (service accounts, Connect, Secrets Manager, sops) reduces to "a scoped token
