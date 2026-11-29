@@ -5,8 +5,8 @@ Date: 2026-11-29
 
 ## Context
 
-- The owner talks to the assistant in Telegram and wants a Mini App, ideally with biometrics, to
-  see secrets and approve their use from the phone.
+- The owner talks to the assistant in Telegram and wants a Mini App to see secrets and approve
+  their use from the phone. Biometrics are optional: the owner turns them on if wanted.
 - ADR-0003 makes the agent the adversary and requires that no key able to decrypt a value is on
   its host. So the phone must hold the key, and the code that touches it must not be the agent's.
 - Facts from [telegram-approval](../research/telegram-approval.md):
@@ -20,8 +20,12 @@ Date: 2026-11-29
   - Telegram Desktop and the web clients have neither;
   - signed `initData` is genuine but binds to no action and can be minted by any session of the
     account; HMAC-checked `initData` can be forged with the token;
-  - a `startapp` parameter carries up to 512 characters into a direct-link Mini App; a bot
-    `start` parameter carries up to 64 characters back.
+  - a `startapp` parameter carries up to 1024 characters (`A-Z a-z 0-9 _ -` and `=`) into a
+    main or direct-link Mini App (measured on a main Mini App, L9); menu and keyboard buttons
+    carry none (L10); a bot `start` parameter carries up to 64 characters back (L11);
+  - public IPFS gateways differ: some refuse plain HTTP clients, one CDN in front of a gateway
+    changed the bytes, and the one that served them unchanged did so as a path gateway with a
+    strict CSP (L12).
 - The earlier version of this ADR served the Mini App from Stash on the agent's host and kept a
   PIN hash there. Against the agent both are decorative.
 
@@ -32,16 +36,26 @@ Date: 2026-11-29
    manager). Its token never reaches the agent's host; the install never asks for it. It has no
    back end and needs none: it exists to own a Mini App and that Mini App's device storage.
 2. **Pinned code.** The confirmer's direct-link Mini App URL, set in BotFather, points at a
-   content-addressed release (an IPFS CID through a subdomain gateway) of a static app built
+   content-addressed release (an IPFS CID through a gateway) of a static app built
    reproducibly from a signed tag of this repository. New code means a new URL, which only the
-   owner sets, after the release's hash is published. The same-origin protection of Mini Apps is
-   never turned off. Alternative: a static host under an account whose credentials are never on
-   the agent's host (question 2).
-3. **Phone key.** On first open the Mini App makes an X25519 key pair on the phone. The private
-   key is kept as the BiometricManager token (Secure Enclave on iOS, a biometric Keystore key on
-   Android). Where biometrics are off, it goes into SecureStorage under a key derived from a
-   local PIN. The public key is shown as a short fingerprint; the owner compares it with the one
-   the broker reports before the first item is wrapped to it.
+   owner sets, after the release's hash is published. The gateway is a trust root: it must serve
+   the bytes unchanged, and a subdomain gateway (one origin per CID) is preferred to a path
+   gateway. The app ships all its code itself, Telegram's script included, with no inline
+   script, so it runs under a CSP of `default-src 'self'`; it never navigates away and never
+   loads remote code. The same-origin protection of Mini Apps is never turned off.
+   Alternative: a static host under an account whose credentials are never on the agent's host
+   (question 2).
+3. **Phone key.** On first open the Mini App makes an X25519 key pair on the phone. Biometrics
+   are optional:
+   - By default the private key goes into SecureStorage, wrapped under a key derived from a
+     local PIN. An approval is the PIN and a tap; no biometrics are asked for.
+   - In the Mini App's settings the owner can turn biometrics on. The same private key is then
+     kept as the BiometricManager token (Secure Enclave on iOS, a biometric Keystore key on
+     Android), and an approval is a biometric check and a tap. Turning biometrics off moves it
+     back under the PIN. Neither step makes a new key.
+
+   The public key is shown as a short fingerprint; the owner compares it with the one the broker
+   reports before the first item is wrapped to it.
 4. **Approval is unwrapping, not a yes.** A release request carries the item's wrapped key
    (ADR-0012), a one-time public key made by the broker for this request, a request id and the
    agent's stated purpose. The Mini App unlocks the phone key, opens the wrap, shows the item's
@@ -50,11 +64,11 @@ Date: 2026-11-29
    the request id. A refused or unopened request returns nothing.
 5. **Transport inside Telegram.** The agent's bot sends a button with
    `https://t.me/<confirmer>/<app>?startapp=<request>`; the Mini App answers with
-   `openTelegramLink("https://t.me/<agent-bot>?start=<answer>")`. The answer is the 32-byte item
-   key sealed with an AEAD key derived from the phone key, the one-time key and the request id:
-   48 bytes with the tag, 64 base64url characters, the limit of `start`. The broker needs no
-   public endpoint. An install with an HTTPS endpoint may carry larger payloads
-   (a document to reveal) by `fetch` instead.
+   `openTelegramLink("https://t.me/<agent-bot>?start=<answer>")`. The request must fit the
+   1024 characters of `startapp`. The answer is the 32-byte item key sealed with an AEAD key
+   derived from the phone key, the one-time key and the request id: 48 bytes with the tag, 64
+   base64url characters, the limit of `start`. The broker needs no public endpoint. An install
+   with an HTTPS endpoint may carry larger payloads (a document to reveal) by `fetch` instead.
 6. **Reveal.** Owner-only items and reveals are decrypted in the Mini App on the phone and never
    sent to the host in plaintext. The value is hidden by default, shown on tap, hidden again
    after a short timeout; copy clears the clipboard after a timeout where the platform allows.
@@ -107,7 +121,9 @@ Date: 2026-11-29
 
 ## Questions for the owner
 
-1. Biometrics required for the phone key, or SecureStorage plus a local PIN allowed?
-2. Code host: content-addressed (IPFS gateway) or a static host under a separate account with no
-   credential on the assistant's host?
+1. Resolved on 2026-11-29: biometrics are optional. By default the phone key is unlocked with a
+   local PIN and a tap; the owner turns biometrics on in the Mini App's settings if wanted
+   (decision 3).
+2. Code host: content-addressed (an IPFS gateway that serves the bytes unchanged; which one, given
+   L12) or a static host under a separate account with no credential on the assistant's host?
 3. Test the widget variant on the phone before choosing (a short test the owner runs once)?
