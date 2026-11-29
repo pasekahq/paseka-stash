@@ -49,6 +49,7 @@ Date: 2026-11-29
   Bitwarden protocol (ADR-0010).
 - Two binaries to install and update in Paseka (gate and sekretnitsa) unless question 1 merges
   them.
+- How values are encrypted and kept at rest: [ADR-0012](0012-storage-and-encryption.md).
 
 ## Questions for the owner
 

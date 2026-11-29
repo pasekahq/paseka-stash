@@ -12,6 +12,7 @@ Date: 2026-11-29
   MIT, Rust, works with Vaultwarden); Bitwarden `sdk-internal` (Rust, usable under GPL-3.0, heavy);
   Bitwarden Agent Access (Apache-2.0, Rust, a Noise tunnel between agent and credential provider,
   early alpha). Bitwarden `sdk-sm` is under the Bitwarden SDK License only and is not usable.
+- How values are encrypted and kept at rest: [ADR-0012](0012-storage-and-encryption.md).
 
 ## Decision
 

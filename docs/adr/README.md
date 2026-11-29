@@ -31,3 +31,4 @@ relative links on every pull request.
 | [0009](0009-owner-approvals-for-secrets.md) | What needs the owner's approval | Proposed |
 | [0010](0010-store-client-and-migration.md) | Store client and migration from the current broker | Proposed |
 | [0011](0011-stack-and-licence.md) | Stack and licence: Rust, one static binary, AGPL-3.0-only | Proposed |
+| [0012](0012-storage-and-encryption.md) | Storage and encryption: Bitwarden protocol over Vaultwarden, Argon2id, nothing plaintext at rest | Proposed |
