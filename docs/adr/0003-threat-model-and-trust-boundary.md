@@ -59,7 +59,7 @@ Date: 2026-11-29
 
 - The same binary and API serve both profiles; only where it runs and how the agent reaches it
   differ. The release API is network-capable from the start.
-- In `co-located`, "everything human goes into sekretnitsa and the assistant gets full rights"
+- In `co-located`, "everything human goes into Stash and the assistant gets full rights"
   holds only against accidents and injection, not against a misbehaving assistant.
 - Service credentials (ADR-0005) need `separated` to be more than accident protection.
 

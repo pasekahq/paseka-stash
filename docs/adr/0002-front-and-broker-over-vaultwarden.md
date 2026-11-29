@@ -1,4 +1,4 @@
-# ADR-0002: sekretnitsa is a front and broker over Vaultwarden, a separate module
+# ADR-0002: Stash is a front and broker over Vaultwarden, a separate module
 
 Status: Proposed
 Date: 2026-11-29
@@ -17,19 +17,19 @@ Date: 2026-11-29
   the assistant can use but not read, and considers this part key for Paseka: probably mandatory
   inside Paseka, optional for external agents such as Hermes.
 - An earlier layout put "secrets" inside paseka-gate, which is mandatory in Paseka for everything
-  that needs the owner's yes. The owner later asked for a separate repository for sekretnitsa.
+  that needs the owner's yes. The owner later asked for a separate repository for Stash.
 
 ## Decision
 
-1. sekretnitsa is not a store. Values stay in a Bitwarden-compatible server (Vaultwarden today).
-   sekretnitsa is the front (Mini App, journal) and the broker (release paths) over it.
-2. It is a separate repository and a separate binary, `sekretnitsa`.
+1. Stash is not a store. Values stay in a Bitwarden-compatible server (Vaultwarden today).
+   Stash is the front (Mini App, journal) and the broker (release paths) over it.
+2. It is a separate repository and a separate binary, `paseka-stash`.
 3. Paseka installs it by default and treats it as a core part: the onboarding has a step that
    sets it up. The Paseka engine reaches it only through its release API (ADR-0004, ADR-0005).
 4. It is pluggable into other agents without Paseka: as a Hermes secret source and browser-vault
    plug-in, and through a plain local API any agent can call.
 5. The owner's consent for risky releases travels over paseka-gate (its approval channels, its
-   one-time codes). sekretnitsa does not build a second consent channel; without paseka-gate it
+   one-time codes). Stash does not build a second consent channel; without paseka-gate it
    offers only the Mini App reveal and operations that need no approval (ADR-0009).
 
 ## Options considered
@@ -45,15 +45,15 @@ Date: 2026-11-29
 ## Consequences
 
 - Bitwarden clients (phone app, browser extension) keep working on the same data.
-- sekretnitsa inherits Vaultwarden's security and availability; its client must speak the
+- Stash inherits Vaultwarden's security and availability; its client must speak the
   Bitwarden protocol (ADR-0010).
-- Two binaries to install and update in Paseka (gate and sekretnitsa) unless question 1 merges
+- Two binaries to install and update in Paseka (gate and Stash) unless question 1 merges
   them.
 - How values are encrypted and kept at rest: [ADR-0012](0012-storage-and-encryption.md).
 
 ## Questions for the owner
 
-1. Keep sekretnitsa separate from paseka-gate (this ADR), or merge it into the gate as the
+1. Keep Stash separate from paseka-gate (this ADR), or merge it into the gate as the
    earlier layout proposed?
 2. In Paseka: installed by default but removable, or mandatory?
-3. Is the name `sekretnitsa` final? (Renaming a GitHub repo is cheap; GitHub keeps a redirect.)
+3. Is the name `paseka-stash` final? (Renaming a GitHub repo is cheap; GitHub keeps a redirect.)

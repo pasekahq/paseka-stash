@@ -17,7 +17,7 @@ Date: 2026-11-29
 
 ## Decision
 
-1. The owner's front is a Telegram Mini App served by sekretnitsa (or through paseka-gate's Mini
+1. The owner's front is a Telegram Mini App served by Stash (or through paseka-gate's Mini
    App host, see ADR-0002).
 2. Every request carries `initData`, verified on the server (HMAC with the bot token, or the
    Ed25519 third-party signature) with a freshness limit; the Telegram user id must be the
@@ -51,4 +51,4 @@ Date: 2026-11-29
 ## Questions for the owner
 
 1. Is a PIN enough for v1, or is biometrics required before first use?
-2. One PIN shared with paseka-gate, or a separate PIN for sekretnitsa?
+2. One PIN shared with paseka-gate, or a separate PIN for Stash?
