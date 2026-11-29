@@ -15,6 +15,8 @@ Date: 2026-11-29
   approval is no longer a flag the broker checks (root on the host could skip it): it is the
   phone unwrapping one item key for one request (ADR-0006). Anything that needs a value's
   plaintext needs the phone; anything that does not, does not.
+- On the phone an approval is the owner unlocking the phone key and a tap. The default unlock is
+  a local PIN; biometrics are optional and turned on by the owner (ADR-0006, decision 3).
 
 ## Decision
 

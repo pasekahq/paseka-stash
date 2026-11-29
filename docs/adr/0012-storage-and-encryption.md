@@ -39,7 +39,8 @@ Date: 2026-11-29
    cannot decrypt the owner's personal vault even with full control of the broker process.
 3. **KDF.** Both accounts use Argon2id with memory 64 MiB, 3 iterations, parallelism 4, set at
    account creation (broker) and by a KDF change (owner). PBKDF2 is accepted only while a client
-   in use lacks Argon2id. The KDF never runs in the Mini App; it runs where the account is unlocked.
+   in use lacks Argon2id. The account KDF never runs in the Mini App; it runs where the account is
+   unlocked. The Mini App's only KDF is the one for its local PIN (ADR-0006, decision 3).
 4. **Phone-key envelope.** Inside each releasable item, the value field holds an envelope, not
    the value: the value encrypted with its own random item key (XChaCha20-Poly1305, the item's
    id and name as associated data), and that item key wrapped twice: to the phone's X25519 key
