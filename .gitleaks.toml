@@ -1,0 +1,5 @@
+# gitleaks config: the default rules. This repository holds documents only; it must never hold
+# a secret value, a vault export or a key. Add an allowlist only with a comment saying why the
+# match is not a credential.
+[extend]
+useDefault = true
