@@ -52,6 +52,6 @@ Date: 2026-11-29
 
 ## Questions for the owner
 
-1. Move service keys (bot, providers) into sekretnitsa, or keep them in the current encrypted
+1. Move service keys (bot, providers) into Stash, or keep them in the current encrypted
    config files for now?
 2. Proxy, process release, or both in v1?

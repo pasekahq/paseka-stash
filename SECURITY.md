@@ -1,6 +1,6 @@
 # Security policy
 
-sekretnitsa exists so that an AI assistant can use the owner's secrets without seeing them.
+Stash exists so that an AI assistant can use the owner's secrets without seeing them.
 Please report anything that breaks that privately.
 
 ## Reporting a vulnerability
@@ -8,7 +8,7 @@ Please report anything that breaks that privately.
 **Do not report vulnerabilities in public issues, discussions or pull requests.**
 
 Use GitHub private vulnerability reporting:
-[Report a vulnerability](https://github.com/pasekahq/sekretnitsa/security/advisories/new)
+[Report a vulnerability](https://github.com/pasekahq/paseka-stash/security/advisories/new)
 (Security tab → Report a vulnerability). Include the affected commit or document, impact,
 reproduction steps or a proof of concept, and any suggested fix.
 

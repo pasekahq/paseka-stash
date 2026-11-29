@@ -5,9 +5,9 @@ Date: 2026-11-29
 
 ## Context
 
-- ADR-0002 decides that sekretnitsa is not a store and sits over a Bitwarden-compatible server;
+- ADR-0002 decides that Stash is not a store and sits over a Bitwarden-compatible server;
   ADR-0010 picks the client. Neither says how values are encrypted, which KDF protects them, what
-  sekretnitsa itself keeps on disk, or how the broker unlocks after a reboot. This ADR does.
+  Stash itself keeps on disk, or how the broker unlocks after a reboot. This ADR does.
 - Bitwarden protocol: the client derives a master key from the master password and the account
   e-mail (salt) with the account KDF, PBKDF2-SHA256 600 000 iterations by default or Argon2id
   (Bitwarden KDF page); a stretched key decrypts the user's symmetric key, which encrypts every
@@ -17,7 +17,7 @@ Date: 2026-11-29
 - Organisations and collections: an organisation has its own symmetric key, shared with each
   member encrypted to that member's public key. A member decrypts only the collections it is
   granted. Vaultwarden supports organisations without a paid plan.
-- What else sekretnitsa must keep: the broker's ability to decrypt after a restart, sealed
+- What else Stash must keep: the broker's ability to decrypt after a restart, sealed
   service tokens for the injecting proxy (ADR-0005), the release journal (ADR-0007, never values),
   a local copy of the encrypted vault for offline use, and backups.
 - Threat model (ADR-0003): in `co-located` an agent with root can read anything on the host,
@@ -29,7 +29,7 @@ Date: 2026-11-29
 ## Decision
 
 1. **Store.** Values live only in Vaultwarden and are encrypted by the Bitwarden client protocol.
-   sekretnitsa speaks that protocol (ADR-0010) and never writes its own value store.
+   Stash speaks that protocol (ADR-0010) and never writes its own value store.
 2. **Two vault identities.** The owner's personal vault holds owner-only items (2FA recovery
    codes, documents, cards, anything never released to an agent). Items the broker may release
    go into a dedicated organisation with collections per release path (fill, inject, process).
@@ -53,7 +53,7 @@ Date: 2026-11-29
      when the host has one, otherwise to the host key) and passed with `LoadCredential=`. Unlocks
      unattended; anyone with root on the host can unseal it.
 6. **Local cache.** The broker keeps the Bitwarden sync data as the server sent it (ciphertext),
-   in a file readable only by the `sekretnitsa` service user. It is never re-encrypted in an own
+   in a file readable only by the `paseka-stash` service user. It is never re-encrypted in an own
    format and never decrypted to disk.
 7. **Sealed service tokens.** Tokens for the injecting proxy (ADR-0005) are stored in the vault
    like any item; when the proxy needs an offline form, they are age-encrypted (X25519, rage
@@ -62,7 +62,7 @@ Date: 2026-11-29
    service user, append-only with a hash chain over entries for tamper evidence. It is not
    encrypted beyond the host's disk encryption; its metadata (which handle, when, which consumer)
    is sensitive and is covered by the same backup rule.
-9. **Backups.** Vaultwarden's database and attachments, the journal and sekretnitsa's config
+9. **Backups.** Vaultwarden's database and attachments, the journal and Stash's config
    leave the host only as age files encrypted to an offline owner key (a hardware token through
    an age plugin, or a printed key kept offline), plus an encrypted Bitwarden export kept with
    them. Vaultwarden's own server secrets (JWT signing key, admin token as an Argon2 PHC hash)

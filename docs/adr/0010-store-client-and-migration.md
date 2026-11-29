@@ -7,7 +7,7 @@ Date: 2026-11-29
 
 - The reference installation runs Vaultwarden with a working collection, and a broker made of
   shell scripts and the Node `bw` CLI. Agents call it by command names such as `secret-fill`.
-- sekretnitsa needs a client for the Bitwarden protocol: sync, decrypt, write items.
+- Stash needs a client for the Bitwarden protocol: sync, decrypt, write items.
 - Candidates ([landscape](../research/landscape.md), section 2): an `rbw`-style own client (rbw is
   MIT, Rust, works with Vaultwarden); Bitwarden `sdk-internal` (Rust, usable under GPL-3.0, heavy);
   Bitwarden Agent Access (Apache-2.0, Rust, a Noise tunnel between agent and credential provider,

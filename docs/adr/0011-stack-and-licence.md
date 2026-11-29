@@ -14,7 +14,7 @@ Date: 2026-11-29
 
 ## Decision
 
-1. Rust (edition 2024), one static binary `sekretnitsa` (musl), no runtime besides it. The Mini
+1. Rust (edition 2024), one static binary `paseka-stash` (musl), no runtime besides it. The Mini
    App's static assets are embedded.
 2. Licence AGPL-3.0-only. No CLA, no DCO, no sign-off check.
 3. Dependency licences are enforced by `deny.toml` (cargo-deny): allowed Apache-2.0, MIT,

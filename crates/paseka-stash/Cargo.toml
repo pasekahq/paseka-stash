@@ -1,5 +1,5 @@
 [package]
-name = "sekretnitsa"
+name = "paseka-stash"
 description = "Empty placeholder crate so CI exercises fmt, clippy, test and cargo-deny. Not product code."
 version.workspace = true
 edition.workspace = true
