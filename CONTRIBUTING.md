@@ -1,8 +1,8 @@
-# Contributing to sekretnitsa
+# Contributing to Stash
 
 Thanks for helping. The organization-wide guide is
 [pasekahq/.github CONTRIBUTING](https://github.com/pasekahq/.github/blob/main/CONTRIBUTING.md);
-this file adds what is specific to `sekretnitsa`. Coding agents (and humans) also follow
+this file adds what is specific to `paseka-stash`. Coding agents (and humans) also follow
 [AGENTS.md](AGENTS.md).
 
 ## ADR first
@@ -31,5 +31,5 @@ python3 ci/adr_lint.py .
 
 ## Licence
 
-`sekretnitsa` is licensed under [AGPL-3.0-only](LICENSE). Contributions are accepted under that
+`paseka-stash` is licensed under [AGPL-3.0-only](LICENSE). Contributions are accepted under that
 licence. There is no CLA and no sign-off (DCO) is required.

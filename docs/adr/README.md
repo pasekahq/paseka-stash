@@ -21,7 +21,7 @@ relative links on every pull request.
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0001](0001-record-decisions-as-adrs.md) | Record decisions as ADRs; nothing is built before its ADR is Accepted | Proposed |
-| [0002](0002-front-and-broker-over-vaultwarden.md) | sekretnitsa is a front and broker over Vaultwarden, a separate module | Proposed |
+| [0002](0002-front-and-broker-over-vaultwarden.md) | Stash is a front and broker over Vaultwarden, a separate module | Proposed |
 | [0003](0003-threat-model-and-trust-boundary.md) | Threat model and trust boundary: co-located and separated profiles | Proposed |
 | [0004](0004-use-without-reveal.md) | Use without reveal: the model sees handles, never values | Proposed |
 | [0005](0005-service-credentials-proxy-and-process-release.md) | Service credentials: injecting proxy and process-scoped release | Proposed |

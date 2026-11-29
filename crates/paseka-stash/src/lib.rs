@@ -7,7 +7,7 @@
 #[cfg(test)]
 mod tests {
     #[test]
-    fn crate_name_is_sekretnitsa() {
-        assert_eq!(env!("CARGO_PKG_NAME"), "sekretnitsa");
+    fn crate_name_is_paseka_stash() {
+        assert_eq!(env!("CARGO_PKG_NAME"), "paseka-stash");
     }
 }

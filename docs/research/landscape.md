@@ -119,7 +119,7 @@ MIT, BSD, MPL-2.0, GPL-3.0 are compatible), run it as a separate program (any OS
 4. Owner reveal only in the Mini App, with a second factor; PIN first, biometrics later.
 5. State the trust boundary honestly: with a root agent on the same host this is protection against
    accidents and injected tool use, not against the agent; real separation is a separate host/VM or device.
-6. age (rage crate) for what sekretnitsa itself must keep at rest outside Vaultwarden: backups and sealed
+6. age (rage crate) for what Stash itself must keep at rest outside Vaultwarden: backups and sealed
    service tokens.
 7. Licence policy: AGPL-3.0-only for us; allow Apache-2.0/MIT/BSD/MPL-2.0/GPL-3.0 dependencies; refuse BSL,
    the Bitwarden SDK License and proprietary SDKs.

@@ -10,7 +10,7 @@ Decisions: `docs/adr/`. Landscape: `docs/research/landscape.md`.
 | `docs/adr/` | ADRs, the index `README.md` and `0000-template.md`. |
 | `docs/research/` | Background research. Not binding. |
 | `ci/` | `adr_lint.py` (stdlib Python) and its tests `test_adr_lint.py`. |
-| `crates/sekretnitsa/` | Empty placeholder crate so CI exercises fmt, clippy, test and cargo-deny. Not product code. |
+| `crates/paseka-stash/` | Empty placeholder crate so CI exercises fmt, clippy, test and cargo-deny. Not product code. |
 | `.github/workflows/` | `ci.yml` (adr, gitleaks, licence, rust, actionlint, markdownlint), `scorecard.yml`, `dependency-review.yml`. |
 
 ## Commands (all must pass before you commit)
@@ -28,7 +28,7 @@ warnings`, `cargo test --workspace --locked`, `cargo deny check`, actionlint and
 
 1. No product code (crates, `src/`, scripts that implement the broker) before the ADR that
    decides it is Accepted by the owner. A Proposed ADR is not permission (ADR-0001). The workspace
-   holds only the empty placeholder crate `crates/sekretnitsa` for CI; it gets no logic and no
+   holds only the empty placeholder crate `crates/paseka-stash` for CI; it gets no logic and no
    dependencies until then.
 2. An ADR is accepted only by the owner, in a PR that changes its `Status:` line and the index.
    Agents never write `Status: Accepted` themselves.

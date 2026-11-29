@@ -5,7 +5,7 @@ Date: 2026-11-29
 
 ## Context
 
-- sekretnitsa handles the owner's most sensitive data. A wrong early choice (where values live,
+- Stash handles the owner's most sensitive data. A wrong early choice (where values live,
   who can release them) is expensive to undo once secrets have moved.
 - Much of the design was discussed in chats with the owner. Those talks are private and
   scattered; decisions drifted between them (for example, whether secrets belong inside

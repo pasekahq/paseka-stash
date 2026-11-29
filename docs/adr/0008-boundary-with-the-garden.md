@@ -15,12 +15,12 @@ Date: 2026-11-29
 ## Decision
 
 1. The garden stores pointers, never values: a `vault:<handle>` reference and a short note such
-   as "the bank login exists, in sekretnitsa". Writing a value into the garden is a bug.
+   as "the bank login exists, in Stash". Writing a value into the garden is a bug.
 2. When the assistant learns a secret from the owner (for example a pasted password), it calls
    `put` (ADR-0004) and keeps only the pointer.
-3. paseka-gate's registry treats values held in sekretnitsa as a `VaultSecret` source, Never
+3. paseka-gate's registry treats values held in Stash as a `VaultSecret` source, Never
    toward peers by default; the owner may change that only per item and per peer.
-4. Detectors in paseka-gate match the exact values in outgoing content. sekretnitsa gives the
+4. Detectors in paseka-gate match the exact values in outgoing content. Stash gives the
    gate a matcher, not the values: a keyed digest set (or a matching endpoint) that answers
    "this outgoing text contains item X" without revealing X.
 5. The garden's importer and the engine's log writer run the same matcher and drop a value
@@ -35,12 +35,12 @@ Date: 2026-11-29
 ## Consequences
 
 - Old notes that contain values need a one-time sweep with the matcher; hits are moved into
-  sekretnitsa and replaced by pointers.
+  Stash and replaced by pointers.
 - A keyed digest set lets an attacker with the key test guesses; the key stays with the broker
   and paseka-gate, never with the agent's tools in `separated`.
 
 ## Questions for the owner
 
-1. Run the one-time sweep of the existing memory for values when sekretnitsa starts?
+1. Run the one-time sweep of the existing memory for values when Stash starts?
 2. Should short, low-entropy values (PINs, short codes) be excluded from matching to avoid
    false hits?
