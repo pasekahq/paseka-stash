@@ -7,12 +7,10 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-  # Ready for the first crate: uncomment in the PR that adds Cargo.toml. Enabled without a
-  # manifest, Dependabot fails every run with "/Cargo.toml not found".
-  # - package-ecosystem: cargo
-  #   directory: /
-  #   schedule:
-  #     interval: weekly
-  #   groups:
-  #     cargo:
-  #       patterns: ["*"]
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      cargo:
+        patterns: ["*"]

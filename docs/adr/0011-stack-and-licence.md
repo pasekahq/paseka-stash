@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-11-29
 
 ## Context
+
 - paseka-gate is Rust, one static binary, AGPL-3.0-only, CI on GitHub with pinned actions,
   cargo-deny and gitleaks. Vaultwarden is Rust and AGPL-3.0.
 - The owner removed the DCO requirement from pasekahq repositories on 2026-11-29; the licence for
@@ -12,6 +13,7 @@ Date: 2026-11-29
   Vault) are BSL.
 
 ## Decision
+
 1. Rust (edition 2024), one static binary `sekretnitsa` (musl), no runtime besides it. The Mini
    App's static assets are embedded.
 2. Licence AGPL-3.0-only. No CLA, no DCO, no sign-off check.
@@ -24,14 +26,17 @@ Date: 2026-11-29
 5. Changing the allow list or adding a large dependency needs an ADR.
 
 ## Options considered
+
 - Go (like tokenizer and Agent Vault): good for proxies, but splits the Paseka stack. Not taken.
 - Apache-2.0 or MIT: easier reuse by others, but weaker copyleft than the rest of Paseka and
   Vaultwarden. Not taken.
 
 ## Consequences
+
 - GPL-3.0 dependencies (for example `sdk-internal`) are compatible through AGPL-3.0 section 13.
 - Contributors need no sign-off; the licence alone governs contributions.
 
 ## Questions for the owner
+
 1. Async or synchronous stack? paseka-gate bans tokio; a proxy (ADR-0005) may be simpler with
    async I/O.

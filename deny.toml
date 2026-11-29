@@ -1,5 +1,5 @@
-# cargo-deny: licenses, advisories, bans and sources. No crates yet; this is the policy the first
-# crate inherits (ADR-0011). Changing the allow list needs an ADR.
+# cargo-deny: licenses, advisories, bans and sources. Only the empty placeholder crate exists; this
+# is the policy the first real crate inherits (ADR-0011). Changing the allow list needs an ADR.
 [graph]
 targets = ["x86_64-unknown-linux-gnu", "x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]
 all-features = true

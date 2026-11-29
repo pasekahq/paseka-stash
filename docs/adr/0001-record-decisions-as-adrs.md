@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-11-29
 
 ## Context
+
 - sekretnitsa handles the owner's most sensitive data. A wrong early choice (where values live,
   who can release them) is expensive to undo once secrets have moved.
 - Much of the design was discussed in chats with the owner. Those talks are private and
@@ -13,6 +14,7 @@ Date: 2026-11-29
 - paseka and paseka-gate already keep decisions as ADRs with `Status:` and `Date:` lines.
 
 ## Decision
+
 1. Every design decision is an ADR in `docs/adr/`, in English, in the format of
    `0000-template.md`: `# ADR-NNNN: Title`, `Status:`, `Date:`, then Context, Decision, Options
    considered, Consequences, Questions for the owner.
@@ -26,6 +28,7 @@ Date: 2026-11-29
 6. ADRs contain no secret values and no private details of any installation.
 
 ## Options considered
+
 - Design doc in one file: easy to read, but no per-decision status, and agents cannot tell what
   is settled. Not taken.
 - Issues/discussions: good for talk, bad as a durable record; not versioned with the code.
@@ -34,13 +37,15 @@ Date: 2026-11-29
   Not taken.
 
 ## Consequences
+
 - Agents get a clear gate: no Accepted ADR, no code.
 - Progress waits for the owner's review. The questions at the end of each ADR are meant to make
   that review short.
-- The repo starts with ADRs, CI and policy files only. The `rust` CI job is skipped until a
-  `Cargo.toml` exists.
+- The repo starts with ADRs, CI and policy files only, plus one empty placeholder crate so the
+  `rust` CI job (fmt, clippy, test, cargo-deny) runs from the start. It is not product code.
 
 ## Questions for the owner
+
 1. Is a PR that changes the status line (opened or approved by you) the right acceptance step,
    or do you want another signal (for example a label)?
 2. May an ADR be Accepted with some questions left open, recorded as such in its Decision?

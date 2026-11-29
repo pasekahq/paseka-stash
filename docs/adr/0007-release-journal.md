@@ -4,12 +4,14 @@ Status: Proposed
 Date: 2026-11-29
 
 ## Context
+
 - With several release paths (fill, proxy injection, process release, owner reveal) the owner
   needs one place that answers "what used my bank login this week, and why".
 - No surveyed product keeps one journal across all of them
   ([landscape](../research/landscape.md), section 4).
 
 ## Decision
+
 1. Every operation is appended to a journal: `list`, `fill`, `inject`, `release`, `reveal`, `put`,
    `generate`, `rotate`, `delete`, grant created or revoked, failed second-factor attempts.
 2. An entry holds: time; actor (agent session, consumer unit or proxy client, the owner); handle;
@@ -23,16 +25,19 @@ Date: 2026-11-29
    its own entries (metadata only) to explain what it did.
 
 ## Options considered
+
 - Rely on Vaultwarden's event log: it sees only store access, not fill targets, proxy hosts or
   grants. Not enough.
 - Logs in journald: easy, but mixed with other output and too easy to leak values into. Not taken.
 
 ## Consequences
+
 - In `co-located`, root can delete or rewrite the journal; the hash chain shows that it happened
   but cannot prevent it. In `separated`, the journal lives with the broker.
 - The journal is itself sensitive (it shows which accounts exist and when they are used); it is
   stored with the same care as the broker's state.
 
 ## Questions for the owner
+
 1. How long to keep entries (for example 1 year)?
 2. Should some events (reveal, delete, failed PIN) also notify you in chat, without the value?

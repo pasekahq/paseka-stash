@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-11-29
 
 ## Context
+
 - The reference installation already runs Vaultwarden (a Bitwarden-compatible server) with a
   collection of the owner's logins, and a small broker (shell plus the Node `bw` CLI) that fills
   a login into a browser form by name. The agent never sees the value.
@@ -19,6 +20,7 @@ Date: 2026-11-29
   that needs the owner's yes. The owner later asked for a separate repository for sekretnitsa.
 
 ## Decision
+
 1. sekretnitsa is not a store. Values stay in a Bitwarden-compatible server (Vaultwarden today).
    sekretnitsa is the front (Mini App, journal) and the broker (release paths) over it.
 2. It is a separate repository and a separate binary, `sekretnitsa`.
@@ -31,6 +33,7 @@ Date: 2026-11-29
    offers only the Mini App reveal and operations that need no approval (ADR-0009).
 
 ## Options considered
+
 - A new store (own encrypted DB): full control, but a new crypto surface and a migration away
   from a working Bitwarden setup and its clients. Not taken.
 - Merge into paseka-gate: one binary, one consent path; but the gate's scope (a firewall between
@@ -40,6 +43,7 @@ Date: 2026-11-29
   and the Mini App do not fit. Not taken.
 
 ## Consequences
+
 - Bitwarden clients (phone app, browser extension) keep working on the same data.
 - sekretnitsa inherits Vaultwarden's security and availability; its client must speak the
   Bitwarden protocol (ADR-0010).
@@ -47,6 +51,7 @@ Date: 2026-11-29
   them.
 
 ## Questions for the owner
+
 1. Keep sekretnitsa separate from paseka-gate (this ADR), or merge it into the gate as the
    earlier layout proposed?
 2. In Paseka: installed by default but removable, or mandatory?

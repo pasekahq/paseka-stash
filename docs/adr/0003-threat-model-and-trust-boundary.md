@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-11-29
 
 ## Context
+
 - Paseka's engine runs without a sandbox by default and may use root through `sudo`
   ([pasekahq/paseka ADR-0117](https://github.com/pasekahq/paseka/blob/main/docs/architecture/adr/0117-engine-sandbox-optional.md)).
   The owner accepted that a prompt injection can then reach root.
@@ -14,6 +15,7 @@ Date: 2026-11-29
   and memory, and refuse releases asked through the normal tool interface.
 
 ## Decision
+
 1. Two deployment profiles, named in config, in the Mini App and in every status output:
    - `co-located` (default): store, broker and agent on one host; the agent may be root. Stated
      in the UI as "protects against accidents and injected tool use; does not protect against the
@@ -30,7 +32,7 @@ Date: 2026-11-29
 4. Attacks and which profile stops them:
 
    | # | Attack | co-located | separated |
-   |---|---|---|---|
+   | --- | --- | --- | --- |
    | A1 | Value lands in model context, chat, logs, traces or memory by accident | stops | stops |
    | A2 | Injected text makes the agent call a tool to read a value | stops (no such tool, ADR-0004) | stops |
    | A3 | Injected text makes the agent fill a login into an attacker's site | limits (fill checks the origin bound to the item) | limits |
@@ -46,6 +48,7 @@ Date: 2026-11-29
    phone, Telegram itself.
 
 ## Options considered
+
 - Only `separated`: honest and strong, but needs a second machine or device from day one.
   Too high a bar for the default install.
 - Only `co-located` with a sandboxed broker: Paseka's default root makes the sandbox decorative.
@@ -53,6 +56,7 @@ Date: 2026-11-29
 - Hide the distinction: rejected; the owner must know what a profile does not cover.
 
 ## Consequences
+
 - The same binary and API serve both profiles; only where it runs and how the agent reaches it
   differ. The release API is network-capable from the start.
 - In `co-located`, "everything human goes into sekretnitsa and the assistant gets full rights"
@@ -60,6 +64,7 @@ Date: 2026-11-29
 - Service credentials (ADR-0005) need `separated` to be more than accident protection.
 
 ## Questions for the owner
+
 1. Which profile for the reference installation: `co-located` now, or `separated` (which host,
    VM or device)?
 2. If `separated` later: is the owner's phone acceptable as the store side, or only a server/VM?

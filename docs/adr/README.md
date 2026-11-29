@@ -5,6 +5,7 @@ Copy [0000-template.md](0000-template.md). `ci/adr_lint.py` checks the format, t
 relative links on every pull request.
 
 ## Lifecycle
+
 - **Proposed**: written by anyone (people or agents). Not permission to build.
 - **Accepted**: only the owner accepts. Acceptance is a pull request, opened or approved by the
   owner, that changes the ADR's `Status:` line to `Accepted` (and the `Date:` line to the day of
@@ -18,7 +19,7 @@ relative links on every pull request.
 ## Index
 
 | ADR | Title | Status |
-|---|---|---|
+| --- | --- | --- |
 | [0001](0001-record-decisions-as-adrs.md) | Record decisions as ADRs; nothing is built before its ADR is Accepted | Proposed |
 | [0002](0002-front-and-broker-over-vaultwarden.md) | sekretnitsa is a front and broker over Vaultwarden, a separate module | Proposed |
 | [0003](0003-threat-model-and-trust-boundary.md) | Threat model and trust boundary: co-located and separated profiles | Proposed |

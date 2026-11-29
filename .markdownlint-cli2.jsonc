@@ -1,0 +1,10 @@
+// markdownlint-cli2 configuration (run by the `markdownlint` CI job).
+{
+  "config": {
+    "default": true,
+    // ADRs wrap at 100 columns and tables are long; line length is not checked.
+    "MD013": false
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["target/**"]
+}
