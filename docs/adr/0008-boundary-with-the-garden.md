@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-11-29
 
 ## Context
+
 - Paseka's long-term memory (the garden) keeps notes the assistant reads in later sessions and
   may share through paseka-gate.
 - A value written into memory once is read into context again and again, and may be shared with
@@ -12,6 +13,7 @@ Date: 2026-11-29
   detectors that include vault secrets (gate ADR 0018, 0021).
 
 ## Decision
+
 1. The garden stores pointers, never values: a `vault:<handle>` reference and a short note such
    as "the bank login exists, in sekretnitsa". Writing a value into the garden is a bug.
 2. When the assistant learns a secret from the owner (for example a pasted password), it calls
@@ -25,17 +27,20 @@ Date: 2026-11-29
    before it is stored.
 
 ## Options considered
+
 - Let the garden store encrypted values: still a second copy, and decryption keys sit with the
   agent. Not taken.
 - No detector, rely on "pointers only": misses the paste case and mistakes. Not taken.
 
 ## Consequences
+
 - Old notes that contain values need a one-time sweep with the matcher; hits are moved into
   sekretnitsa and replaced by pointers.
 - A keyed digest set lets an attacker with the key test guesses; the key stays with the broker
   and paseka-gate, never with the agent's tools in `separated`.
 
 ## Questions for the owner
+
 1. Run the one-time sweep of the existing memory for values when sekretnitsa starts?
 2. Should short, low-entropy values (PINs, short codes) be excluded from matching to avoid
    false hits?

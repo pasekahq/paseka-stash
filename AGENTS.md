@@ -6,11 +6,12 @@ Decisions: `docs/adr/`. Landscape: `docs/research/landscape.md`.
 ## Layout
 
 | Path | What |
-|---|---|
+| --- | --- |
 | `docs/adr/` | ADRs, the index `README.md` and `0000-template.md`. |
 | `docs/research/` | Background research. Not binding. |
 | `ci/` | `adr_lint.py` (stdlib Python) and its tests `test_adr_lint.py`. |
-| `.github/workflows/` | `ci.yml` (adr, gitleaks, licence, rust), `scorecard.yml`, `dependency-review.yml`. |
+| `crates/sekretnitsa/` | Empty placeholder crate so CI exercises fmt, clippy, test and cargo-deny. Not product code. |
+| `.github/workflows/` | `ci.yml` (adr, gitleaks, licence, rust, actionlint, markdownlint), `scorecard.yml`, `dependency-review.yml`. |
 
 ## Commands (all must pass before you commit)
 
@@ -19,14 +20,16 @@ python3 -m unittest discover -s ci -p 'test_*.py'
 python3 ci/adr_lint.py .
 ```
 
-Once crates exist, CI also runs `cargo fmt --all --check`, `cargo clippy --workspace
---all-targets --locked -- -D warnings`, `cargo test --workspace --locked` and `cargo deny check`.
-Builds are CPU-heavy: on shared hosts leave them to CI.
+CI also runs `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D
+warnings`, `cargo test --workspace --locked`, `cargo deny check`, actionlint and markdownlint
+(`.markdownlint-cli2.jsonc`). Builds are CPU-heavy: on shared hosts leave them to CI.
 
 ## Hard rules
 
-1. No product code (crates, `src/`, `Cargo.toml`, scripts that implement the broker) before the
-   ADR that decides it is Accepted by the owner. A Proposed ADR is not permission (ADR-0001).
+1. No product code (crates, `src/`, scripts that implement the broker) before the ADR that
+   decides it is Accepted by the owner. A Proposed ADR is not permission (ADR-0001). The workspace
+   holds only the empty placeholder crate `crates/sekretnitsa` for CI; it gets no logic and no
+   dependencies until then.
 2. An ADR is accepted only by the owner, in a PR that changes its `Status:` line and the index.
    Agents never write `Status: Accepted` themselves.
 3. No secret values, tokens, keys, vault exports or `.env` files in the repository, not even
@@ -49,5 +52,6 @@ row to `docs/adr/README.md` in the same commit. `ci/adr_lint.py` checks all of i
 optional sections.
 
 ## Conventions
+
 - English, plain short sentences, current state only.
 - Commits: small, one logical change, imperative mood.

@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-11-29
 
 ## Context
+
 - The reference installation runs Vaultwarden with a working collection, and a broker made of
   shell scripts and the Node `bw` CLI. Agents call it by command names such as `secret-fill`.
 - sekretnitsa needs a client for the Bitwarden protocol: sync, decrypt, write items.
@@ -13,6 +14,7 @@ Date: 2026-11-29
   early alpha). Bitwarden `sdk-sm` is under the Bitwarden SDK License only and is not usable.
 
 ## Decision
+
 1. Keep the running Vaultwarden and its collection. No data migration to another store.
 2. Replace the current broker step by step with the Rust broker. Existing commands keep their
    names and arguments, so agents and skills do not change; they become thin wrappers over the
@@ -27,6 +29,7 @@ Date: 2026-11-29
    The old broker's unlocked session is retired when the last command has moved.
 
 ## Options considered
+
 - Keep `bw` (Node) behind a Rust front: fastest, but keeps a Node runtime and its dependency tree
   on the release path. Short-term only, during the cut-over.
 - `sdk-internal` first: official crypto, but a large dependency and licence care (GPL-3.0 branch
@@ -35,10 +38,12 @@ Date: 2026-11-29
   not fit.
 
 ## Consequences
+
 - An own client must follow Bitwarden's protocol and KDF changes; tests run against a Vaultwarden
   container in CI.
 - Agents see no break during migration.
 
 ## Questions for the owner
+
 1. Agree to the `rbw`-style client first, `sdk-internal` as fallback?
 2. How long should the old broker stay as rollback after cut-over (for example 2 weeks)?

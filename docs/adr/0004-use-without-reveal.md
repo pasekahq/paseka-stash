@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-11-29
 
 ## Context
+
 - A value that enters the model's context can end up in a reply, a log, a trace, the memory or a
   provider's storage, and injected text can ask for it.
 - Hermes' browser vault states the rule plainly: "never expose a model-facing tool that returns a
@@ -13,6 +14,7 @@ Date: 2026-11-29
   error.
 
 ## Decision
+
 1. The model sees handles and metadata only: item id, name, kind (login, card, note, API key),
    bound origins or apps, username (unless the item marks it secret), last use, last rotation.
 2. Model-facing operations, all returning ok or a typed error, never a value:
@@ -30,12 +32,14 @@ Date: 2026-11-29
    only through the release paths of ADR-0005.
 
 ## Options considered
+
 - Return values with redaction in logs: the value still crosses the model. Not taken.
 - Masked partial values ("ends with 42"): leaks entropy and invites prompting. Not taken.
 - Reveal to the model with owner approval: one approval and the value lives in context and
   traces forever. Not taken.
 
 ## Consequences
+
 - Some tasks need a different path: reading a 2FA recovery code aloud to the owner goes through
   the Mini App; a service token goes through ADR-0005.
 - `put` from the model only fits values the model generated in a tool process (stdin). A value the
@@ -43,5 +47,6 @@ Date: 2026-11-29
 - Fill quality (forms, multi-step logins) becomes the broker's job, with tests per target.
 
 ## Questions for the owner
+
 1. Are usernames metadata the model may see by default, or secret unless marked public?
 2. Is `rotate` wanted in v1, or only `fill`, `list`, `put` and `generate`?

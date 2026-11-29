@@ -1,0 +1,7 @@
+# actionlint configuration.
+paths:
+  .github/workflows/scorecard.yml:
+    ignore:
+      # Upstream scorecard example; actionlint does not know the cache-mode key (added to GitHub
+      # Actions in September 2026) yet.
+      - 'unexpected key "cache-mode" for "workflow" section'
