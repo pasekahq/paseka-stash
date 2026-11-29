@@ -1,0 +1,6 @@
+# Used by the `rust` CI job once a Cargo.toml exists. Same pin as paseka-gate.
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+targets = ["x86_64-unknown-linux-musl"]
+profile = "minimal"

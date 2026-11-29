@@ -1,0 +1,11 @@
+/target
+/dist
+__pycache__/
+*.pyc
+
+# Local environment files and exports may hold secrets.
+.env
+.env.*
+*.age
+*.kdbx
+*bitwarden*export*.json
