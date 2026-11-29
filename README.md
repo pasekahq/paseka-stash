@@ -1,5 +1,7 @@
 # sekretnitsa
 
+[![CI](https://github.com/pasekahq/sekretnitsa/actions/workflows/ci.yml/badge.svg)](https://github.com/pasekahq/sekretnitsa/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/pasekahq/sekretnitsa/badge)](https://scorecard.dev/viewer/?uri=github.com/pasekahq/sekretnitsa)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
 
 Status: **design only.** The ADRs are Proposed, there is no code, nothing is installable.
