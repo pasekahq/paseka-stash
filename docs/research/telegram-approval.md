@@ -52,6 +52,41 @@ Reading the results:
   account reads and writes it. It is not a place for a key.
 - L8: the reference host cannot attest what it runs (see ADR-0013).
 
+## Live tests, part 2: links, gateways, the test app (2026-11-29)
+
+Set-up: the same test bot and service account as above. No message was sent to any chat. The
+test Mini App is a static page of four files (an HTML page, its script and style, and a copy of
+Telegram's `telegram-web-app.js`), published on IPFS from a temporary node of the reference
+installation. It runs every check below on open and returns a 64-character result code as a
+`start` link to the test bot.
+
+| # | What was done | Result |
+| --- | --- | --- |
+| L9 | `messages.requestMainWebView` with a `start_param` of growing length, on a bot that has a main Mini App | Accepted up to **1024** characters, returned unchanged in `initData.start_param`. 1025 and more: `START_PARAM_TOO_LONG`. Allowed: `A-Z a-z 0-9 _ -` and `=`; `.`, `~`, `+`, `%` and non-ASCII give `START_PARAM_INVALID`. The documentation states no length. |
+| L10 | `messages.requestWebView` and `messages.requestSimpleWebView` with a `start_param` (menu and keyboard buttons) | Accepted at any length up to 4096, but not passed to the Mini App: only main and direct-link apps get `start_param`. |
+| L11 | The bot `start` parameter | Documented as at most 64 characters; `messages.startBot` has the error `START_PARAM_TOO_LONG`. Not sent from the service account, which does not write to chats. |
+| L12 | The test app through 13 public IPFS gateways (the public gateway checker list) | `dweb.link` and `ipfs.io`: 429, "switching to a service worker gateway only". `w3s.link` redirects to `dweb.link`. `inbrowser.link` (the service worker gateway) refuses non-browser clients. One gateway behind a CDN **served changed bytes**: it injected a CDN challenge script into the HTML. `ipfs.filebase.io` served all four files byte for byte (sha256 checked), as a path gateway only, with `Content-Security-Policy: default-src 'self'`, which blocks inline scripts. No gateway on the list served the CID as a subdomain (`<cid>.ipfs.<gateway>`). |
+| L13 | The test app from the gateway in headless Chromium with a mock Telegram bridge: Android with biometrics (two launches), Android without, Desktop | Every branch ran: SecureStorage write and read, the value seen on the second launch, `requestAccess`, `updateBiometricToken`, `authenticate` returning the same token, a cancelled `authenticate` returning `false`, the path with no biometrics, `UNSUPPORTED` on Desktop. WebCrypto X25519, Ed25519, AES-GCM, HKDF and PBKDF2 are available in this Chromium; PBKDF2-SHA256 with 600 000 iterations took about 0.3 s. This checks the test app, not a client. |
+| L14 | Telegram's test environment, to log in a test account on an Android emulator | Sign-in with the reserved numbers `99966XYYYY` and the code `X` repeated failed with `PHONE_CODE_INVALID` on all three test DCs and with two `api_id`s. There was no other account to put on an emulator: the owner's session stays off the host (ADR-0003), and the service account does not write. |
+
+Reading the results:
+
+- L9: a `startapp` request can carry 1024 characters, twice the 512 assumed before. The request
+  in ADR-0006 needs a wrapped item key, a one-time public key, a request id and a short purpose.
+  That fits in base64url with room to spare.
+- L10: a menu or keyboard button cannot carry a request; the confirmer needs a direct-link app,
+  which only BotFather creates.
+- L12: in 2026 a public IPFS gateway is not a neutral pipe. Who runs it decides whether the
+  bytes arrive unchanged, and one CDN in front of a gateway changes them. A path gateway puts
+  every CID on one origin, so the same-origin gate of Mini Apps does not separate one release
+  from another CID on that gateway. A strict CSP from the gateway helps: the app must ship all
+  its code itself, with no inline script and no third-party script, and then cannot load code
+  from elsewhere.
+- L13, L14: the checks that need a real client (SecureStorage across a restart, the biometric
+  prompt, the cancel path, WebCrypto inside Telegram's WebView, the `start` link at 64
+  characters, loading from the gateway inside Telegram) are prepared as a short test on the
+  owner's phone. Their results go here when they come.
+
 ## Client source check (2026-11-29)
 
 Official clients at their current commits: Android `DrKLO/Telegram@5fc363d`, iOS
@@ -119,9 +154,12 @@ only the owner's personal account changes it. What it points to decides who cont
 
 - A host under an account whose credentials are on the agent's host (for example the owner's
   GitHub or Cloudflare account, whose tokens the assistant uses) is agent-controlled.
-- A content-addressed URL (an IPFS CID through a subdomain gateway) pins the exact bytes: new
-  code means a new URL, and only the owner sets it. The gateway is a third party, not the
-  agent. A reproducible build from a signed tag lets anyone check that the CID is that release.
+- A content-addressed URL (an IPFS CID through a gateway) names the exact bytes: new code means
+  a new URL, and only the owner sets it. A reproducible build from a signed tag lets anyone
+  check that the CID is that release. The gateway is a third party, not the agent, but it is a
+  trust root: a browser in Telegram does not check the CID, so the gateway (and any CDN in
+  front of it) decides which bytes arrive (L12). Pick a gateway that serves the bytes unchanged,
+  and prefer a subdomain gateway (one origin per CID) to a path gateway.
 - A static host under an account with no credential on the agent's host (a separate account)
   works too, with that account's owner as the trust root.
 - A loader with Subresource Integrity, or a Mini App that shows its own hash, does not help:

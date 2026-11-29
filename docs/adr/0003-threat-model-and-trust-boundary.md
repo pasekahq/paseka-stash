@@ -69,7 +69,7 @@ Date: 2026-11-29
    | A10 | The agent asks the owner to "set up again" and gets a new phone key it chose | limits: the Mini App never takes a key from a bot request; a new key needs the owner's ceremony (ADR-0006) |
    | A11 | Root plants a changed broker and waits for the next approval | same as A7 in this model; see ADR-0013 |
    | A12 | Root deletes ciphertext, the journal or the backups on the host | does not stop; offline backups and the recovery key restore (ADR-0012) |
-   | A13 | Stolen unlocked phone | limits (biometrics on the key, ADR-0006) |
+   | A13 | Stolen unlocked phone | limits (a local PIN on the key by default, biometrics if the owner turns them on, ADR-0006) |
    | A14 | Telegram or its client sees a value shown on the phone | does not stop; accepted |
 
 10. Out of scope: a compromised phone or Telegram app, Telegram itself, the host's provider or
@@ -117,3 +117,5 @@ Date: 2026-11-29
    malicious at that moment?
 3. Which claim do we show users: this model, or the weaker one of ADR-0013, or both with a
    table?
+4. Resolved on 2026-11-29: biometrics on the phone key are optional. The default is a local PIN
+   and a tap; biometrics are turned on by the owner if wanted (ADR-0006, decision 3).
