@@ -104,21 +104,66 @@ Telegram reads them back. Several runs were made; each phase is counted by its l
 
 Not covered by this test:
 
-- The PIN path. The test had no PIN screen: the owner always used the fingerprint. The default
-  unlock of ADR-0006 decision 3 (a local PIN and a tap) is therefore not checked on a phone.
-  Only the speed of PBKDF2 at 600 000 iterations is measured (L22). This needs its own test
-  on the phone before any code.
+- The PIN path: covered on the same phone on 2026-11-30, see the next section (L23 to L29).
 - A phone without biometrics: only the headless run covers it (L13).
 - iOS and Telegram Desktop: no run.
 
 Reading the results:
 
 - L15 to L21: on Android every primitive that ADR-0006 needs works in a real client, including
-  the cancel path and the token across a restart. The PIN path as a whole is still untested
-  (see above).
+  the cancel path and the token across a restart. The PIN path is checked in the next section.
 - L18: the biometric type is not reliable, so the app must not depend on it.
 - L22: a PIN stretched with PBKDF2 at 600 000 iterations costs about 0.35 s on this phone
   (0.34 to 0.38 s), an acceptable delay for one approval.
+
+### The PIN path on the owner's devices (2026-11-30)
+
+Test app v3 (`ipfs.filebase.io/ipfs/bafybeibujgygdl6t4oii7h4dzlh4insmdbt447wwtaat6zyvf7lf2alu2a/`, path
+gateway, opened from the test bot's menu button) runs the default unlock of ADR-0006 decision 3.
+On the first launch the app sets a test PIN and makes an X25519 key. It wraps the key with
+AES-GCM under PBKDF2-SHA256(PIN, 600 000 iterations) and stores it in SecureStorage, or in
+DeviceStorage where SecureStorage is UNSUPPORTED. It then approves a test request with PIN and
+tap and checks that a wrong PIN is refused. On a second launch, after a full restart of
+Telegram, it finds the wrapped key and approves again with PIN and tap. Where biometrics exist,
+it offers to move the same key into the BiometricManager token and back. Each run reports a
+64-character code to the bot. One run (`gKCtf`) on the owner's Android phone (Bot API 9.6
+client) sent both phases.
+
+| # | Check | Result |
+| --- | --- | --- |
+| L23 | Where the wrapped key is kept on Android | SecureStorage; the DeviceStorage probe also works. |
+| L24 | Wrapped key written and read back; found after a full restart of Telegram | Works, both. |
+| L25 | PIN and tap unlock the same key (checked by SHA-256 of the private key) | Works on the first launch and after the restart, the right PIN on the first try both times. ECDH with the unlocked key works. |
+| L26 | A wrong PIN | Refused (AES-GCM authentication fails); the key stays wrapped. |
+| L27 | Time of one PIN unlock (PBKDF2 600 000 + AES-GCM) | 1214 ms on the first launch, 842 ms after the restart; making and wrapping the key took 1099 ms. |
+| L28 | The same key moved into the BiometricManager token, `authenticate`, then biometrics off | Works: access was already granted from earlier runs, the token was written, `authenticate` returned the same key, and turning biometrics off removed the token while the key stayed under the PIN. |
+| L29 | Telegram Web in a laptop browser | No storage: the app showed "негде хранить: SecureStorage и DeviceStorage недоступны" (nowhere to keep the key). Seen by the owner on screen; no code was sent, and which Web client (K or A) and its version were not recorded. |
+
+Not tested in this round:
+
+- **The phone with biometrics off** (step 3 of the instruction: revoke the bot's biometric
+  access in Telegram, or turn biometrics off on the phone). No code arrived from a second run
+  on the phone. So it is unknown whether `requestAccess` answers `acc=n` without a prompt or
+  whether `isBiometricAvailable` is false. Only the headless run (L13) and the source reading
+  of `BotBiometry.java` cover it.
+- **Telegram Desktop**: no code (`p31t`/`p31m`). The source check below says SecureStorage is
+  UNSUPPORTED there and DeviceStorage exists, so the app would keep the key in DeviceStorage.
+  That is not checked on a device.
+- **iOS**: no run.
+
+Reading the results:
+
+- L23 to L26: the PIN path of ADR-0006 decision 3 works on Android end to end. The key survives a
+  restart, the right PIN opens it, and a wrong PIN does not.
+- L27: one unlock costs about 1 s on this phone, two to three times the bare PBKDF2 time of
+  L22 (0.34 to 0.38 s). That is still acceptable for one approval, but it is the figure to plan
+  with.
+- L28: biometrics can stay an optional shortcut on top of the PIN, as ADR-0006 says. Turning
+  them off leaves the PIN path intact.
+- L29: Telegram Web has nowhere to keep the key. This fits the source check for Web A, and
+  for Web K only if DeviceStorage is off in the version used. For the design: in a browser the
+  owner can only view; approvals come from the phone. Desktop stays unknown until a run (see
+  above).
 
 ## Client source check (2026-11-29)
 
