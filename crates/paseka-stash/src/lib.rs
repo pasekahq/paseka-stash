@@ -11,3 +11,5 @@ mod tests {
         assert_eq!(env!("CARGO_PKG_NAME"), "paseka-stash");
     }
 }
+
+// ci-measure probe 1 (h_d1a75c53), do not merge
