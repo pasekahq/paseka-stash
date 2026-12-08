@@ -18,6 +18,7 @@ this file adds what is specific to `paseka-stash`. Coding agents (and humans) al
 
 - `main` is protected: every change lands through a pull request, is reviewed once by a
   maintainer and needs green CI. Squash merge is the default.
+- Link the issue in the PR description with `Fixes #N` so it closes on merge.
 - CI: `adr` (ADR format, index and links: `python3 ci/adr_lint.py` and its unit tests),
   `gitleaks` over the full history, `licence`, `rust` (fmt, clippy, test, cargo-deny on the
   placeholder crate), `actionlint` (workflows) and `markdownlint` (all Markdown files).
